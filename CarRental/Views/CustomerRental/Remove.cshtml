@@ -1,0 +1,59 @@
+@model CarRental.Models.Rental
+
+@{
+    ViewData["Title"] = "Remove Rental";
+}
+
+<h2>Remove Rental for Customer: @Model.Customer?.Summary</h2>
+<h4>Are you sure you want to remove this Rental?</h4>
+<div>
+    <hr />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.RentalNumber)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.RentalNumber)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.PickupDate)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.PickupDate)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.ReturnDate)
+        </dt>
+        <dd class="col-sm-10">
+            @if (Model.ReturnDate.HasValue)
+            {
+                @Html.DisplayFor(model => model.ReturnDate)
+            }
+            else
+            {
+                @:Not Returned
+            }
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.EmployeeID)
+        </dt>
+        <dd class="col-sm-10">
+            @(Model.Employee?.Summary ?? "Self-Service")
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.RentalVehicles)
+        </dt>
+        <dd class="col-sm-10">
+            @foreach (var rv in Model.RentalVehicles.OrderBy(rv => rv.Vehicle?.Make).ThenBy(rv => rv.Vehicle?.Model))
+            {
+                @(rv.Vehicle?.Summary + " (" + rv.Vehicle?.LicensePlate + ")") <br />
+            }
+        </dd>
+    </dl>
+    <form asp-action="Remove">
+        <input type="hidden" asp-for="ID" />
+        <input type="submit" value="Remove" class="btn btn-danger" /> |
+        <a href='@ViewData["returnURL"]'>Back to the Customer Rentals</a>
+    </form>
+</div>

@@ -1,0 +1,129 @@
+@model IEnumerable<CarRental.Models.Customer>
+
+<partial name="_ViewHeading" />
+
+<p>
+    <a asp-action="Create">Create New @ViewData["ControllerFriendlyName"]</a>
+</p>
+<form asp-action="Index" method="get">
+    <input type="hidden" name="sortDirection" value="@ViewData["sortDirection"]" />
+    <input type="hidden" name="sortField" value="@ViewData["sortField"]" />
+
+    <div class="form-horizontal">
+        <button class="btn @ViewData["Filtering"]" type="button" data-bs-toggle="collapse" id="filterToggle" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+            Filter/Search @ViewData["numberFilters"]
+        </button><br />
+        <div class="collapse @ViewData["ShowFilter"]" id="collapseFilter">
+            <div class="card card-body bg-light">
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        <label class="control-label">Filter by Membership Type:</label>
+                        @Html.DropDownList("MembershipTypeID", null, "All Membership Types", htmlAttributes: new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="control-label">Search Name or Driver License:</label>
+                        @Html.TextBox("SearchString", null, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-4 align-self-end">
+                        <input type="submit" name="actionButton" value="Filter" class="btn btn-outline-primary" />
+                        <a asp-action="Index" class="btn btn-outline-dark">Clear</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<table class="table">
+    <thead>
+        <tr>
+            <th></th>
+            <th>
+                <input type="submit" name="actionButton" value="Customer" class="btn btn-link" />
+            </th>
+            <th>
+                <input type="submit" value="Phone" class="btn btn-toolbar" />
+            </th>
+            <th>
+                <input type="submit" value="Email" class="btn btn-toolbar" />
+            </th>
+            <th>
+                <input type="submit" name="actionButton" value="Membership Type" class="btn btn-link" />
+            </th>
+            <th>
+                <input type="submit" value="Documents" class="btn btn-toolbar" />
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @{
+                    if (item.CustomerThumbnail?.Content != null)
+                    {
+                        string imageBase64 = Convert.ToBase64String(item.CustomerThumbnail.Content);
+                        string imageSrc = string.Format("data:" + item.CustomerThumbnail.MimeType + ";base64,{0}", imageBase64);
+                        <img src="@imageSrc" alt="Profile Picture of @item?.Summary"
+                             title="Profile Picture of @item?.Summary" class="img-fluid avatar rounded" />
+                    }
+                }
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Summary)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PhoneFormatted)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.MembershipType.Name)
+            </td>
+            <td>
+                @{
+                    int fileCount = item.CustomerDocuments.Count;
+                    if (fileCount > 0)
+                    {
+                        var firstFile = item.CustomerDocuments.FirstOrDefault();
+                        if (fileCount > 1)
+                        {
+                            <a class="" role="button" data-bs-toggle="collapse" href="#collapseDocs@(item.ID)" aria-expanded="false" aria-controls="collapseDocs@(item.ID)">
+                                <span class="badge bg-info">@fileCount</span> Documents...
+                            </a>
+                            <div class="collapse" id="collapseDocs@(item.ID)">
+                                @{
+                                    foreach (var d in item.CustomerDocuments)
+                                    {
+                                        <a asp-action="Download" asp-route-id="@d.ID">@d.FileName</a> <br />
+                                    }
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-action="Download" asp-route-id="@firstFile?.ID">@firstFile?.FileName</a>
+                        }
+                    }
+                }
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ID">Edit</a> |
+                <a asp-controller="CustomerRental" asp-action="Index" asp-route-CustomerID="@item.ID">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ID">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+    <partial name="_PagingNavBar" />
+</form>
+
+@section Scripts {
+    <script type="text/javascript">
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+}

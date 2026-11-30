@@ -1,0 +1,125 @@
+﻿@model CarRental.Models.Customer
+
+<figure class="row">
+    <p class="col-auto">
+        @{
+            if (Model.CustomerPhoto?.Content != null)
+            {
+                string imageBase64 = Convert.ToBase64String(Model.CustomerPhoto.Content);
+                string imageSrc = string.Format("data:" + Model.CustomerPhoto.MimeType + ";base64,{0}", imageBase64);
+                <img src="@imageSrc" alt="Profile Picture of @Model.Summary" title="Profile Picture of @Model.Summary" class="img-fluid rounded" style="max-height:150px" />
+            }
+            else
+            {
+                <img src="~/images/blankProfile.jpg" alt="No Profile Picture" title="No Profile Picture"
+                     style="max-height: 120px; max-width: 96px" class="img-fluid rounded" />
+            }
+        }
+    </p>
+    <figcaption class="col align-self-center">
+        <h1 class="mb-3">
+            <span class="d-none d-sm-inline">Customer: </span>@Model.Summary
+        </h1>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-primary rounded px-2 py-1 fw-semibold fs-14">
+                @Model.MembershipType?.Name
+            </span>
+            <span class="badge bg-secondary rounded px-2 py-1 fw-semibold fs-14">
+                @ViewData["RentalCount"] @(Convert.ToInt32(ViewData["RentalCount"]) == 1 ? "Rental" : "Rentals")
+            </span>
+        </div>
+    </figcaption>
+</figure>
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.PhoneFormatted)
+            </dt>
+            <dd class="col-md-8">
+                @Html.DisplayFor(model => Model.PhoneFormatted)
+            </dd>
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.Email)
+            </dt>
+            <dd class="col-md-8">
+                @Html.DisplayFor(model => Model.Email)
+            </dd>
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.DriverLicense)
+            </dt>
+            <dd class="col-md-8">
+                @Html.DisplayFor(model => Model.DriverLicense)
+            </dd>
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.DOB)
+            </dt>
+            <dd class="col-md-8">
+                @Html.DisplayFor(model => Model.DOB)
+            </dd>
+        </dl>
+    </div>
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.MembershipTypeID)
+            </dt>
+            <dd class="col-md-8">
+                @Model.MembershipType?.Name (@Model.MembershipType?.DiscountSummary)
+            </dd>
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.CustomerDocuments)
+            </dt>
+            <dd class="col-md-8">
+                @{
+                    int docCount = Model.CustomerDocuments.Count;
+                    if (docCount == 0)
+                    {
+                        @:None
+                    }
+                    else
+                    {
+                        <a role="button" data-bs-toggle="collapse" href="#collapseDocs@(Model.ID)"
+                           aria-expanded="false" aria-controls="collapseDocs@(Model.ID)">
+                            Show <span class="badge bg-info">@docCount</span>
+                        </a>
+                        <div class="collapse" id="collapseDocs@(Model.ID)">
+                            @foreach (var d in Model.CustomerDocuments.OrderBy(d => d.FileName))
+                            {
+                                <a asp-controller="Customer" asp-action="Download" asp-route-id="@d.ID">@d.FileName</a> <br />
+                            }
+                        </div>
+                    }
+                }
+            </dd>
+            <dt class="col-md-4">
+                @Html.DisplayNameFor(model => Model.CustomerReservations)
+            </dt>
+            <dd class="col-md-8">
+                @{
+                    int resCount = Model.CustomerReservations.Count;
+                    if (resCount == 0)
+                    {
+                        @:None
+                    }
+                    else
+                    {
+                        <a role="button" data-bs-toggle="collapse" href="#collapseRes@(Model.ID)"
+                           aria-expanded="false" aria-controls="collapseRes@(Model.ID)">
+                            Show <span class="badge bg-info">@resCount</span>
+                        </a>
+                        <div class="collapse" id="collapseRes@(Model.ID)">
+                            @foreach (var cr in Model.CustomerReservations.OrderBy(cr => cr.Reservation?.PickupDate))
+                            {
+                                <a asp-controller="Reservation" asp-action="Details" asp-route-id="@cr.ReservationID">
+                                    @cr.Reservation?.ReservationNumber
+                                </a>
+                                @:- @cr.Reservation?.PickupShort (@cr.Reservation?.Location?.Name) <br />
+                            }
+                        </div>
+                    }
+                }
+            </dd>
+        </dl>
+    </div>
+</div>

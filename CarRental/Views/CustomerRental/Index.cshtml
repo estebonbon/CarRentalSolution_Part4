@@ -1,0 +1,155 @@
+@model IEnumerable<CarRental.Models.Rental>
+
+@{
+    CarRental.Models.Customer customer = (CarRental.Models.Customer)ViewBag.Customer;
+    ViewData["Title"] = "Customer Rentals";
+}
+
+<partial name="_CustomerDetail" model="customer" />
+
+<form asp-action="Index" method="get">
+    <input type="hidden" name="sortDirection" value="@ViewData["sortDirection"]" />
+    <input type="hidden" name="sortField" value="@ViewData["sortField"]" />
+    <input type="hidden" name="CustomerID" value="@customer.ID" />
+    <div class="form-horizontal">
+        <button class="btn @ViewData["Filtering"]" type="button" data-bs-toggle="collapse" id="filterToggle" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+            Filter/Search @ViewData["numberFilters"]
+        </button><br />
+        <div class="collapse @ViewData["ShowFilter"]" id="collapseFilter">
+            <div class="card card-body bg-light">
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        <label class="control-label">Rental Status:</label>
+                        @Html.DropDownList("RentalStatus", null, "All Rentals", htmlAttributes: new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="control-label">Employee:</label>
+                        @Html.DropDownList("EmployeeID", null, "All Employees", htmlAttributes: new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="control-label">Vehicle:</label>
+                        @Html.DropDownList("VehicleID", null, "All Vehicles", htmlAttributes: new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="control-label">Search Rental #:</label>
+                        @Html.TextBox("SearchString", null, new { @class = "form-control" })
+                    </div>
+                    <div class="form-group col-md-4 align-self-end mt-2">
+                        <input type="submit" name="actionButton" value="Filter" class="btn btn-outline-primary" />
+                        <a asp-action="Index" asp-route-CustomerID="@customer.ID" class="btn btn-outline-dark">Clear</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    <input type="submit" name="actionButton" value="Rental #" class="btn btn-link" />
+                </th>
+                <th>
+                    <input type="submit" name="actionButton" value="Pickup Date" class="btn btn-link" />
+                </th>
+                <th>
+                    <input type="submit" name="actionButton" value="Return Date" class="btn btn-link" />
+                </th>
+                <th>
+                    <input type="submit" name="actionButton" value="Employee" class="btn btn-link" />
+                </th>
+                <th>
+                    <input type="submit" value="Vehicles" class="btn btn-toolbar" />
+                </th>
+                <th class="text-nowrap">
+                    <a asp-controller="CustomerRental" asp-action="Add"
+                       asp-route-CustomerID="@customer.ID" asp-route-CustomerName="@customer.Summary">
+                        <span class="btn btn-success" data-bs-toggle="tooltip"
+                              title="Add Rental"><strong>&#x271A; Add</strong></span>
+                    </a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.RentalNumber)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PickupDate)
+                    </td>
+                    <td>
+                        @if (item.ReturnDate.HasValue)
+                        {
+                            @Html.DisplayFor(modelItem => item.ReturnDate)
+                        }
+                        else
+                        {
+                            <span>Awaiting Return</span>
+                        }
+                    </td>
+                    <td>
+                        @(item.Employee?.Summary ?? "Self-Service")
+                    </td>
+                    <td>
+                        @{
+                            int vehicleCount = item.RentalVehicles.Count;
+                            if (vehicleCount == 0)
+                            {
+                                @:None
+                            }
+                            else
+                            {
+                                string firstVehicle = item.RentalVehicles.First().Vehicle?.Summary ?? "";
+                                if (vehicleCount > 1)
+                                {
+                                    <a role="button" data-bs-toggle="collapse" href="#collapseVeh@(item.ID)"
+                                       aria-expanded="false" aria-controls="collapseVeh@(item.ID)">
+                                        @firstVehicle <span class="badge bg-info">@vehicleCount</span>
+                                    </a>
+                                    <div class="collapse" id="collapseVeh@(item.ID)">
+                                        @foreach (var rv in item.RentalVehicles.Skip(1))
+                                        {
+                                            @(rv.Vehicle?.Summary)
+                                            <br />
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    @firstVehicle
+                                }
+                            }
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        <a asp-controller="CustomerRental" asp-action="Update" asp-route-id="@item.ID"
+                           class="btn btn-sm btn-outline-primary" role="button"
+                           data-bs-toggle="tooltip" title="Update Rental">
+                            &#x270D;
+                        </a>
+                        <a asp-controller="CustomerRental" asp-action="Remove" asp-route-id="@item.ID"
+                           class="btn btn-sm btn-outline-danger" role="button"
+                           data-bs-toggle="tooltip" title="Remove Rental">
+                            &#x274C;
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <partial name="_PagingNavBar" />
+    <div>
+        <a asp-controller="Customer" asp-action="Edit" asp-route-id="@customer.ID">Edit @customer.Summary</a> |
+        <a href='@ViewData["returnURL"]'>Back to the Customer List</a>
+    </div>
+</form>
+@section Scripts {
+    <script type="text/javascript">
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+}
