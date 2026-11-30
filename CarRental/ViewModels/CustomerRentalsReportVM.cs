@@ -16,11 +16,11 @@ namespace CarRental.ViewModels
 
         [Display(Name = "Highest Daily Rate")]
         [DataType(DataType.Currency)]
-        public double? High_DR { get; set; }
+        public double? Highest_Daily_Rate { get; set; }
 
         [Display(Name = "Lowest Daily Rate")]
         [DataType(DataType.Currency)]
-        public double? Lowest_DR { get; set; }
+        public double? Lowest_Daily_Rate { get; set; }
 
         [Display(Name = "Total Number of Rentals")]
         public int TotalRentals { get; set; } //can be nullable

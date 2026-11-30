@@ -8,6 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using System.Drawing;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 public class CustomerController : ElephantController
 {
@@ -460,10 +464,10 @@ public class CustomerController : ElephantController
                     AVG_Daily_Rate = c.Rentals
                                         .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
                                         .Average(rv => (double?)rv.Vehicle.DailyRate),
-                    High_DR = c.Rentals
+                    Highest_Daily_Rate = c.Rentals
                                         .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
                                         .Max(rv => (double?)rv.Vehicle.DailyRate),
-                    Lowest_DR = c.Rentals
+                    Lowest_Daily_Rate = c.Rentals
                                         .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
                                         .Min(rv => (double?)rv.Vehicle.DailyRate),
                     TotalRentals = c.Rentals.Count,
@@ -479,7 +483,101 @@ public class CustomerController : ElephantController
     {
         var sumQ = GetCustomerRentalSummaries().AsNoTracking();
 
-        //
+        //Count how many rows we will have
+        int numRows = sumQ.Count();
+
+        if(numRows > 0)
+        {
+
+            using (ExcelPackage excel = new ExcelPackage())
+            {
+                // Row 1: Report Title
+                var workSheet = excel.Workbook.Worksheets.Add("Customer Rentals Report"); //Name of the worksheet
+
+                workSheet.Cells[1, 1].Value = "Customer Rentals Report";
+                using (ExcelRange Rng = workSheet.Cells[1, 1, 1, 7])
+                {
+                    Rng.Merge = true; //Merge columns start and end range
+                    Rng.Style.Font.Bold = true; //Font should be bold
+                    Rng.Style.Font.Size = 18;
+                    Rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                }
+
+                // Row 2: Generation date
+                DateTime utcDate = DateTime.UtcNow;
+                TimeZoneInfo esTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                DateTime localDate = TimeZoneInfo.ConvertTimeFromUtc(utcDate, esTimeZone);
+                using (ExcelRange Rng = workSheet.Cells[2, 7])
+                {
+                    Rng.Value = "Created on: " + localDate.ToShortDateString() + " at: " + localDate.ToShortTimeString();
+                    Rng.Style.Font.Bold = true; //Font should be bold
+                    Rng.Style.Font.Size = 12;
+                    Rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+
+                }
+
+                // Row 3: and Beyond Coulumn headings and data
+                workSheet.Cells[3, 1].LoadFromCollection(sumQ, true);
+
+                // Calculate total numbaer of rentals
+                //Rentals at the bottom
+                using (ExcelRange totalRentals = workSheet.Cells[numRows + 4, 6])
+                {
+                    totalRentals.Formula = "SUM(" + workSheet.Cells[4, 6].Address + ":" + workSheet.Cells[numRows + 3, 6].Address + ")"; //=SUM(F4:F10) Formula means create a calculation
+                    totalRentals.Style.Font.Bold = true;
+                    totalRentals.Style.Numberformat.Format = "#,##0";
+                }
+                workSheet.Cells[numRows + 4, 1].Value = "Total Customers:";
+
+                // Display total number of customers
+                //Rentals at the bottom
+                using (ExcelRange totalCustomers = workSheet.Cells[numRows + 4, 2])
+                {
+                    totalCustomers.Value = numRows; //numRows represents customers, vlaue assigns a vlaue we already have stored
+                    totalCustomers.Style.Font.Bold = true;
+                    totalCustomers.Style.Numberformat.Format = "#,##0";
+                    totalCustomers.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    totalCustomers.Style.Fill.BackgroundColor.SetColor(Color.LightGreen);
+                }
+                workSheet.Cells[numRows + 4, 5].Value = "Total Rentals:";
+
+                using (ExcelRange finalRow = workSheet.Cells[numRows + 4, 1, numRows + 4, 7])
+                {
+                    finalRow.Style.Font.Bold = true;
+                    finalRow.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    finalRow.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(217, 238, 225));
+                }
+
+
+                //Create three currency columns
+                workSheet.Cells[4, 3, numRows + 3, 5].Style.Numberformat.Format = "$###,##0.00";
+                //Cells[startRow, startColumn, endRow, endColumn]
+
+                using (ExcelRange headings = workSheet.Cells[3, 1, 3, 7])
+                {
+                    headings.Style.Font.Bold = true;
+                    headings.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    headings.Style.Fill.BackgroundColor.SetColor(Color.LightBlue);
+                }
+
+                //Autofit columns
+                workSheet.Cells.AutoFitColumns();
+
+                try
+                {
+                    Byte[] theData = excel.GetAsByteArray(); //Downloadble binary data
+                    string filename = "CustomerRentalsReport.xlsx"; //Determines the filename
+                    string mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; //Tells the browser what type of file it is
+
+                    return File(theData, mimeType, filename); //Sends to the browser for download
+                }
+                catch (Exception)
+                {
+                    return BadRequest("Could not build and download the file."); //Handles any errors
+                }
+            }  
+        }
+        return NotFound("No data.");
     }
     public async Task<FileContentResult> Download(int id)
     {

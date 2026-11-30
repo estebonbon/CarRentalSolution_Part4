@@ -1,11 +1,11 @@
 ﻿@model IEnumerable<CarRental.ViewModels.CustomerRentalsReportVM>
 
 @{
-    ViewData["Title"] = "Appointment Summary Report";
+    ViewData["Title"] = "Customer Rentals Report";
 }
 <h2>Customer Rentals Report</h2>
 
-@* <a asp-action="CustomerRentalsReport" class="btn btn-info float-end">Export to Excel</a> *@
+<a asp-action="DownloadCustomerRentals" class="btn btn-info float-end">Export to Excel</a>
 <form asp-controller="Customer" asp-action="CustomerRentalsReport" method="get">
     <table class="table">
         <thead>
@@ -17,10 +17,10 @@
                     @Html.DisplayNameFor(model => model.AVG_Daily_Rate)
                 </th>
                 <th>
-                    @Html.DisplayNameFor(model => model.High_DR)
+                    @Html.DisplayNameFor(model => model.Highest_Daily_Rate)
                 </th>
                 <th>
-                    @Html.DisplayNameFor(model => model.Lowest_DR)
+                    @Html.DisplayNameFor(model => model.Lowest_Daily_Rate)
                 </th>
                 <th>
                     @Html.DisplayNameFor(model => model.TotalRentals)
@@ -41,10 +41,10 @@
                         @Html.DisplayFor(model => item.AVG_Daily_Rate)
                     </td>
                     <td>
-                        @Html.DisplayFor(model => item.High_DR)
+                        @Html.DisplayFor(model => item.Highest_Daily_Rate)
                     </td>
                     <td>
-                        @Html.DisplayFor(model => item.Lowest_DR)
+                        @Html.DisplayFor(model => item.Lowest_Daily_Rate)
                     </td>
                     <td>
                         @Html.DisplayFor(model => item.TotalRentals)
