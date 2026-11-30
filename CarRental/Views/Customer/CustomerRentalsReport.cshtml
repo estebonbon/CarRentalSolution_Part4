@@ -1,0 +1,69 @@
+﻿@model IEnumerable<CarRental.ViewModels.CustomerRentalsReportVM>
+
+@{
+    ViewData["Title"] = "Appointment Summary Report";
+}
+<h2>Customer Rentals Report</h2>
+
+@* <a asp-action="CustomerRentalsReport" class="btn btn-info float-end">Export to Excel</a> *@
+<form asp-controller="Customer" asp-action="CustomerRentalsReport" method="get">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.Customer)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.AVG_Daily_Rate)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.High_DR)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.Lowest_DR)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.TotalRentals)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.DiffentVehicles)
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(model => item.Customer)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.AVG_Daily_Rate)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.High_DR)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.Lowest_DR)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.TotalRentals)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(model => item.DiffentVehicles)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <partial name="_PagingNavBar" />
+</form>
+
+@section Scripts {
+    <script type="text/javascript">
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+}

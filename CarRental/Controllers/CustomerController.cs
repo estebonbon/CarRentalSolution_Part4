@@ -3,6 +3,7 @@ using CarRental.CustomControllers;
 using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
+using CarRental.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -429,6 +430,57 @@ public class CustomerController : ElephantController
         return View(customer);
     }
 
+    public async Task<IActionResult> CustomerRentalsReport(int? page, int? pageSizeID)
+    {
+        var sumQ = GetCustomerRentalSummaries(); //Returns the filtered query
+
+        int pageSize = PageSizeHelper.SetPageSize(HttpContext, pageSizeID, "CustomerRentalsReport");
+
+        ViewData["pageSizeID"] = PageSizeHelper.PageSizeList(pageSize);
+
+        var pagedData = await PaginatedList<CustomerRentalsReportVM>
+            .CreateAsync(sumQ.AsNoTracking(), page ?? 1, pageSize);
+
+        return View(pagedData);
+
+    }
+
+    private IQueryable<CustomerRentalsReportVM> GetCustomerRentalSummaries()
+    {
+        return _context.Customers
+                .Include(a => a.Rentals)
+                .ThenInclude(r => r.RentalVehicles)
+                .ThenInclude(rv => rv.Vehicle)
+                //.GroupBy(a => new {a.CustomerID, a.CustomerSummary}) when do propertys become gourps and when do they not
+
+                .Select(c => new CustomerRentalsReportVM
+                {
+                    ID = c.ID,
+                    Customer = c.Summary,
+                    AVG_Daily_Rate = c.Rentals
+                                        .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
+                                        .Average(rv => (double?)rv.Vehicle.DailyRate),
+                    High_DR = c.Rentals
+                                        .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
+                                        .Max(rv => (double?)rv.Vehicle.DailyRate),
+                    Lowest_DR = c.Rentals
+                                        .SelectMany(r => r.RentalVehicles) //This step combines the multiple records
+                                        .Min(rv => (double?)rv.Vehicle.DailyRate),
+                    TotalRentals = c.Rentals.Count,
+                    DiffentVehicles = c.Rentals
+                                        .SelectMany(r => r.RentalVehicles) //Makes the rental vehicles into one big group of rental vehicles
+                                        .Select(rv => rv.VehicleID) //Selects only the VehicleIDS
+                                        .Distinct() //Removes the duplicates
+                                        .Count() //returns the finals answer
+                });
+    }
+
+    public IActionResult DownloadCustomerRentals()
+    {
+        var sumQ = GetCustomerRentalSummaries().AsNoTracking();
+
+        //
+    }
     public async Task<FileContentResult> Download(int id)
     {
         var theFile = await _context.UploadedFiles
