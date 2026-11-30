@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System.Drawing;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
 
 public class CustomerController : ElephantController
 {

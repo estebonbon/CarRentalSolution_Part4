@@ -64,6 +64,12 @@
                 }
             }
         </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.VehicleCategory)
+        </dt>
+        <dd class="col-sm-10">
+            @(Model.VehicleCategory?.Name ?? "No Category") 
+        </dd>
     </dl>
 </div>
 <div>

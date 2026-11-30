@@ -66,6 +66,8 @@ namespace CarRental.Data
 
         public DbSet<CustomerThumbnail> CustomerThumbnails { get; set; }
 
+        public DbSet<VehicleCategory> VehicleCategories { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Add a unique index to the Reservation Number
@@ -209,6 +211,12 @@ namespace CarRental.Data
                 .OnDelete(DeleteBehavior.Cascade);
 
             // CustomerPhoto and CustomerThumbnail use the default Cascade Delete
+
+            //Add a unique index to the AppointmentReason ReasonName
+            modelBuilder.Entity<VehicleCategory>()
+            .HasIndex(vc => vc.Name) //Avoids duplicates
+            .IsUnique();
+
         }
 
         //Basic Auditing: Customer, Vehicle and Reservation inherit from Auditable (IAuditable),

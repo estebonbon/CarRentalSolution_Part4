@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+	<NoWarn>$(NoWarn);NU1904</NoWarn>
     <UserSecretsId>aspnet-CarRental-583462c4-af7e-4b95-b2f7-6f08eab0b098</UserSecretsId>
   </PropertyGroup>
 

@@ -437,6 +437,9 @@ namespace CarRental.Data.CRMigrations
                     b.Property<DateTime?>("UpdatedOn")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("VehicleCategoryID")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Year")
                         .HasColumnType("INTEGER");
 
@@ -445,7 +448,28 @@ namespace CarRental.Data.CRMigrations
                     b.HasIndex("LicensePlate")
                         .IsUnique();
 
+                    b.HasIndex("VehicleCategoryID");
+
                     b.ToTable("Vehicles");
+                });
+
+            modelBuilder.Entity("CarRental.Models.VehicleCategory", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("VehicleCategories");
                 });
 
             modelBuilder.Entity("CarRental.Models.VehicleLocation", b =>
@@ -598,6 +622,15 @@ namespace CarRental.Data.CRMigrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("CarRental.Models.Vehicle", b =>
+                {
+                    b.HasOne("CarRental.Models.VehicleCategory", "VehicleCategory")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("VehicleCategoryID");
+
+                    b.Navigation("VehicleCategory");
+                });
+
             modelBuilder.Entity("CarRental.Models.VehicleLocation", b =>
                 {
                     b.HasOne("CarRental.Models.Location", "Location")
@@ -680,6 +713,11 @@ namespace CarRental.Data.CRMigrations
                     b.Navigation("RentalVehicles");
 
                     b.Navigation("VehicleLocations");
+                });
+
+            modelBuilder.Entity("CarRental.Models.VehicleCategory", b =>
+                {
+                    b.Navigation("Vehicles");
                 });
 #pragma warning restore 612, 618
         }

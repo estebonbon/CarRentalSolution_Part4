@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using OfficeOpenXml;
 
 public class VehicleController : ElephantController
 {
@@ -38,6 +39,7 @@ public class VehicleController : ElephantController
         var vehicles = _context.Vehicles
             .Include(v => v.VehicleLocations)
                 .ThenInclude(vl => vl.Location)
+            .Include(v => v.VehicleCategory)
             .AsNoTracking();
 
         //Add as many filters as needed
@@ -165,6 +167,7 @@ public class VehicleController : ElephantController
                 .OrderByDescending(rv => rv.Rental.PickupDate))
                 .ThenInclude(rv => rv.Rental)
                 .ThenInclude(r => r.Customer)
+            .Include(v => v.VehicleCategory)
             .AsNoTracking()
             .FirstOrDefaultAsync(m => m.ID == id);
 
@@ -184,6 +187,8 @@ public class VehicleController : ElephantController
             Year = 2026,
             DailyRate = 50.00
         };
+
+        ViewData["VehicleCategoryID"] = PopulateVehicleCategory(null); 
         PopulateAssignedLocationData(vehicle);
         return View(vehicle);
     }
@@ -193,7 +198,7 @@ public class VehicleController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ID,Make,Model,Year,LicensePlate,DailyRate")] Vehicle vehicle, string[] selectedOptions)
+    public async Task<IActionResult> Create([Bind("ID,Make,Model,Year,LicensePlate,DailyRate,VehicleCategoryID")] Vehicle vehicle, string[] selectedOptions)
     {
         try
         {
@@ -237,6 +242,7 @@ public class VehicleController : ElephantController
         }
 
         PopulateAssignedLocationData(vehicle);
+        ViewData["VehicleCategoryID"] = PopulateVehicleCategory(vehicle.VehicleCategoryID);
         return View(vehicle);
     }
 
@@ -259,6 +265,7 @@ public class VehicleController : ElephantController
         }
 
         PopulateAssignedLocationData(vehicle);
+        ViewData["VehicleCategoryID"] = PopulateVehicleCategory(vehicle.VehicleCategoryID);
         return View(vehicle);
     }
 
@@ -286,7 +293,7 @@ public class VehicleController : ElephantController
 
         //Try updating it with the values posted
         if (await TryUpdateModelAsync<Vehicle>(vehicleToUpdate, "",
-            v => v.Make, v => v.Model, v => v.Year, v => v.LicensePlate, v => v.DailyRate))
+            v => v.Make, v => v.Model, v => v.Year, v => v.LicensePlate, v => v.DailyRate, v => v.VehicleCategoryID))
         {
             try
             {
@@ -329,6 +336,7 @@ public class VehicleController : ElephantController
         }
 
         PopulateAssignedLocationData(vehicleToUpdate);
+        ViewData["VehicleCategoryID"] = PopulateVehicleCategory(vehicleToUpdate.VehicleCategoryID);
         return View(vehicleToUpdate);
     }
 
@@ -343,6 +351,7 @@ public class VehicleController : ElephantController
         var vehicle = await _context.Vehicles
             .Include(v => v.VehicleLocations)
                 .ThenInclude(vl => vl.Location)
+            .Include(v => v.VehicleCategory)
             .Include(v => v.RentalVehicles
                 .OrderByDescending(rv => rv.Rental.PickupDate))
                 .ThenInclude(rv => rv.Rental)
@@ -370,6 +379,7 @@ public class VehicleController : ElephantController
                 .OrderByDescending(rv => rv.Rental.PickupDate))
                 .ThenInclude(rv => rv.Rental)
                 .ThenInclude(r => r.Customer)
+            .Include(v => v.VehicleCategory)
             .FirstOrDefaultAsync(m => m.ID == id);
 
         if (vehicle == null)
@@ -448,6 +458,11 @@ public class VehicleController : ElephantController
         ViewData["LocationOptions"] = locationOptions;
     }
 
+    private SelectList PopulateVehicleCategory(int? selectedID)
+    {
+        return new SelectList(_context.VehicleCategories.OrderBy(vc => vc.Name), "ID", "Name", selectedID);
+        //selectedId tells the SelectList which option should be selected by default
+    }
     /// <summary>
     /// Updates the VehicleLocations for a Vehicle to match the selected checkboxes.
     /// </summary>
@@ -496,6 +511,104 @@ public class VehicleController : ElephantController
         }
     }
 
+    [HttpPost]
+    public async Task<IActionResult> InsertFromExcel(IFormFile theExcel)
+    {
+        string feedBack = string.Empty;
+        if (theExcel != null) //if no file was selected dont even bother
+        {
+            string mimeType = theExcel.ContentType;
+            long fileLength = theExcel.Length;
+            if (!(mimeType == "" || fileLength == 0))//Looks like we have a file!!!
+            {
+                if (mimeType.Contains("excel") || mimeType.Contains("spreadsheet"))
+                {
+                    ExcelPackage excel;
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        await theExcel.CopyToAsync(memoryStream); //Copying excel into memory stream
+                        excel = new ExcelPackage(memoryStream);
+                    }
+                    var workSheet = excel.Workbook.Worksheets[0];
+                    var start = workSheet.Dimension.Start; //start and end cells to understand how many rows need to be proccesed
+                    var end = workSheet.Dimension.End;
+                    int successCount = 0;
+                    int errorCount = 0;
+                    if (workSheet.Cells[1, 1].Text == "Vehicle Category") //Basically checking to make sure the user put in the right page for the application but loking at the nme of the first column in the heading
+                    {
+                        for (int row = start.Row + 1; row <= end.Row; row++) //First row contains the column heading
+                        {
+                            VehicleCategory vehicleCategory = new VehicleCategory();
+                            try
+                            {
+                                // Row by row... incase you needed an int value int.Parse(workSheet.Cells[row, 2].Text)
+                                vehicleCategory.Name = workSheet.Cells[row, 1].Text; //This works by Row, which will go in order all the way to the end, and it will always select the first column
+                                _context.VehicleCategories.Add(vehicleCategory);
+                                _context.SaveChanges();
+                                successCount++;
+                            }
+                            catch (DbUpdateException dex)
+                            {
+                                errorCount++;
+                                if (dex.GetBaseException().Message.Contains("UNIQUE constraint failed"))
+                                {
+                                    feedBack += "Error: Record " + vehicleCategory.Name +
+                                        " was rejected as a duplicate." + "<br />";
+                                }
+                                else
+                                {
+                                    feedBack += "Error: Record " + vehicleCategory.Name +
+                                        " caused an error." + "<br />";
+                                }
+                                //Here is the trick to using SaveChanges in a loop.  You must remove the 
+                                //offending object from the cue or it will keep raising the same error.
+                                _context.Remove(vehicleCategory); //When save change fails, entity framework core rememeber the object we were trying to save
+                            }
+                            catch (Exception ex)
+                            {
+                                errorCount++;
+                                if (ex.GetBaseException().Message.Contains("correct format"))
+                                {
+                                    feedBack += "Error: Record " + vehicleCategory.Name
+                                        + " was rejected becuase it was not in the correct format." + "<br />";
+                                }
+                                else
+                                {
+                                    feedBack += "Error: Record " + vehicleCategory.Name
+                                        + " caused and error." + "<br />";
+                                }
+                            }
+                        }
+                        feedBack += "Finished Importing " + (successCount + errorCount).ToString() +
+                            " Records with " + successCount.ToString() + " inserted and " +
+                            errorCount.ToString() + " rejected";
+                    }
+                    else
+                    {
+                        feedBack = "Error: You may have selected the wrong file to upload.<br /> " +
+                            "Remember, you must have the heading 'Vehicle Category' in the " +
+                            "first cell of the first row.";
+                    }
+                }
+                else
+                {
+                    feedBack = "Error: That file is not an Excel spreadsheet.";
+                }
+            }
+            else
+            {
+                feedBack = "Error:  file appears to be empty";
+            }
+        }
+        else
+        {
+            feedBack = "Error: No file uploaded";
+        }
+
+        TempData["Feedback"] = feedBack + "<br />";
+
+        return RedirectToAction(nameof(Index));
+    }
     private bool VehicleExists(int? id)
     {
         return _context.Vehicles.Any(e => e.ID == id);

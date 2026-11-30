@@ -45,5 +45,11 @@ namespace CarRental.Models
 
         [Display(Name = "Rentals")]
         public ICollection<RentalVehicle> RentalVehicles { get; set; } = new HashSet<RentalVehicle>();
+
+        // Foreign Key
+        [Display(Name = "Vehicle Category")]
+        public int? VehicleCategoryID { get; set; }
+        
+        public VehicleCategory? VehicleCategory { get; set; }
     }
 }

@@ -5,6 +5,23 @@
 <p>
     <a asp-action="Create">Create New @ViewData["ControllerFriendlyName"]</a>
 </p>
+<div class="container">
+    <div class="row">
+        <div class="col-md-5 ms-md-auto">
+            <form asp-action="InsertFromExcel" asp-controller="Vehicle" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="control-label custom-file-label">Upload Excel File: (New Vehicle Categories)</label>
+                    <div class="input-group mb-3">
+                        <input type="file" class="form-control" name="theExcel" id="theExcel">
+                        <button type="submit" class="btn btn-primary">Upload Data</button>
+                    </div>
+                </div>
+                <div class="text-danger">@Html.Raw(TempData["Feedback"])</div> @* Retrieve feedback message *@
+            </form>
+        </div>
+    </div>
+</div>
+
 <form asp-action="Index" method="get">
     <input type="hidden" name="sortDirection" value="@ViewData["sortDirection"]" />
     <input type="hidden" name="sortField" value="@ViewData["sortField"]" />
