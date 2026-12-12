@@ -4,6 +4,7 @@ using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
 using CarRental.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Index(string? SearchString, int? LocationID, Status? StatusFilter, int? EmployeeID,
         string? actionButton, int? page, int? pageSizeID, string sortDirection = "asc", string sortField = "Pickup")
     {
@@ -181,6 +183,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION/Details/5
+    [Authorize(Roles = "Admin, Staff, Supervispr")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -207,6 +210,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION/Create
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Create()
     {
         //Start with default dates so the date inputs are not blank (0001-01-01)
@@ -226,6 +230,7 @@ public class ReservationController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Create([Bind("ID,ReservationNumber,PickupDate,ReturnDate,Status,EmployeeID,LocationID")] Reservation reservation, string[] selectedOptions)
     {
         try
@@ -269,6 +274,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION/Edit/5
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -298,6 +304,7 @@ public class ReservationController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Edit(int id, string[] selectedOptions)
     {
         //Go get the reservation to update
@@ -369,6 +376,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION/Delete/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -395,6 +403,7 @@ public class ReservationController : ElephantController
     // POST: RESERVATION/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var reservation = await _context.Reservations

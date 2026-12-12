@@ -3,6 +3,7 @@ using CarRental.CustomControllers;
 using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,7 @@ public class CustomerDocumentController : ElephantController
     }
 
     // GET: CUSTOMERDOCUMENT
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Index(int? CustomerID, string? SearchString, string? actionButton, int? page, int? pageSizeID)
     {
         //Count the number of filters applied
@@ -74,6 +76,7 @@ public class CustomerDocumentController : ElephantController
     }
 
     // GET: CUSTOMERDOCUMENT/Edit/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -98,6 +101,7 @@ public class CustomerDocumentController : ElephantController
     // Only the File Name and Description can be changed.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<IActionResult> Edit(int id)
     {
         //Go get the document to update.
@@ -159,6 +163,7 @@ public class CustomerDocumentController : ElephantController
     }
 
     // GET: CUSTOMERDOCUMENT/Delete/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -182,6 +187,7 @@ public class CustomerDocumentController : ElephantController
     // POST: CUSTOMERDOCUMENT/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var customerDocument = await _context.CustomerDocuments
@@ -214,6 +220,7 @@ public class CustomerDocumentController : ElephantController
         return View(customerDocument);
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<FileContentResult> Download(int id)
     {
         var theFile = await _context.UploadedFiles

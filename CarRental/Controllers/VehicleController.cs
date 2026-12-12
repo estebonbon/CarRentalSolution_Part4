@@ -4,6 +4,7 @@ using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
 using CarRental.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,7 @@ public class VehicleController : ElephantController
     }
 
     // GET: VEHICLES
+    [Authorize]
     public async Task<IActionResult> Index(string? SearchString, string? Make, string? VehicleModel, int? Year,
             string? actionButton, int? page, int? pageSizeID, string sortDirection = "asc", string sortField = "Vehicle")
     {
@@ -153,6 +155,7 @@ public class VehicleController : ElephantController
     }
 
     // GET: VEHICLES/Details/5
+    [Authorize]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -180,6 +183,7 @@ public class VehicleController : ElephantController
     }
 
     // GET: VEHICLES/Create
+    [Authorize(Roles = "Admin, Supervisor")]
     public IActionResult Create()
     {
         Vehicle vehicle = new Vehicle
@@ -198,6 +202,7 @@ public class VehicleController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Create([Bind("ID,Make,Model,Year,LicensePlate,DailyRate,VehicleCategoryID")] Vehicle vehicle, string[] selectedOptions)
     {
         try
@@ -247,6 +252,7 @@ public class VehicleController : ElephantController
     }
 
     // GET: VEHICLES/Edit/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -274,6 +280,7 @@ public class VehicleController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int id, string[] selectedOptions)
     {
         //Go get the vehicle to update
@@ -341,6 +348,7 @@ public class VehicleController : ElephantController
     }
 
     // GET: VEHICLES/Delete/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -370,6 +378,7 @@ public class VehicleController : ElephantController
     // POST: VEHICLES/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var vehicle = await _context.Vehicles

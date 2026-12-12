@@ -4,6 +4,7 @@ using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
 using CarRental.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,7 @@ public class CustomerController : ElephantController
     }
 
     // GET: CUSTOMER
+    [Authorize(Roles = "Admin,Staff, Supervisor")] 
     public async Task<IActionResult> Index(string? SearchString, int? MembershipTypeID,
         string? actionButton, int? page, int? pageSizeID, string sortDirection = "asc", string sortField = "Customer")
     {
@@ -132,6 +134,7 @@ public class CustomerController : ElephantController
 
     // GET: CUSTOMER/Details/5
     // The Customer Rentals Master/Detail page is now the Details View for a Customer.
+    [Authorize(Roles = "Admin,Staff,Supervisor")]
     public IActionResult Details(int? id)
     {
         if (id == null)
@@ -142,6 +145,7 @@ public class CustomerController : ElephantController
     }
 
     // GET: CUSTOMER/Create
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public IActionResult Create()
     {
         //Start with a default date so the date input is not blank (0001-01-01)
@@ -158,6 +162,7 @@ public class CustomerController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public async Task<IActionResult> Create([Bind("ID,FirstName,MiddleName,LastName,Phone,Email,DriverLicense,DOB,MembershipTypeID")] Customer customer,
         IFormFile? thePicture, List<IFormFile> theFiles)
     {
@@ -195,6 +200,7 @@ public class CustomerController : ElephantController
     }
 
     // GET: CUSTOMER/Edit/5
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -223,6 +229,7 @@ public class CustomerController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public async Task<IActionResult> Edit(int id, Byte[] RowVersion, string? chkRemoveImage,
         IFormFile? thePicture, List<IFormFile> theFiles)
     {
@@ -349,6 +356,7 @@ public class CustomerController : ElephantController
     }
 
     // GET: CUSTOMER/Delete/5
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -377,6 +385,7 @@ public class CustomerController : ElephantController
     // POST: CUSTOMER/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Supervisor")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         //Note: The CustomerPhoto, CustomerThumbnail and CustomerDocuments (with their FileContent)
@@ -479,6 +488,7 @@ public class CustomerController : ElephantController
                 });
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     public IActionResult DownloadCustomerRentals()
     {
         var sumQ = GetCustomerRentalSummaries().AsNoTracking();
@@ -579,6 +589,8 @@ public class CustomerController : ElephantController
         }
         return NotFound("No data.");
     }
+
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<FileContentResult> Download(int id)
     {
         var theFile = await _context.UploadedFiles

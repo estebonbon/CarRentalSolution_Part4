@@ -3,6 +3,7 @@ using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
 using CarRental.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,7 @@ public class CustomerRentalController : ElephantController
     }
 
     // GET: CUSTOMERRENTAL?CustomerID=5
+    [Authorize(Roles = "Admin,Staff,Supervisor")]
     public async Task<IActionResult> Index(int? CustomerID, int? page, int? pageSizeID,
         string? RentalStatus, int? EmployeeID, int? VehicleID, string? SearchString, string? actionButton,
         string sortDirection = "desc", string sortField = "Pickup Date")
@@ -204,6 +206,7 @@ public class CustomerRentalController : ElephantController
     }
 
     // GET: CUSTOMERRENTAL/Add
+    [Authorize(Roles = "Admin,Staff,Supervisor")]
     public async Task<IActionResult> Add(int? CustomerID, string? CustomerName)
     {
         if (!CustomerID.HasValue)
@@ -232,6 +235,7 @@ public class CustomerRentalController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public async Task<IActionResult> Add([Bind("RentalNumber,PickupDate,ReturnDate,EmployeeID,CustomerID")] Rental rental,
         string[] selectedOptions, string? CustomerName)
     {
@@ -273,6 +277,7 @@ public class CustomerRentalController : ElephantController
     }
 
     // GET: CUSTOMERRENTAL/Update/5
+    [Authorize(Roles = "Admin,Staff, Supervisor")]
     public async Task<IActionResult> Update(int? id)
     {
         if (id == null)
@@ -297,12 +302,14 @@ public class CustomerRentalController : ElephantController
         PopulateDropDownLists(rental);
         return View(rental);
     }
+    
 
     // POST: CUSTOMERRENTAL/Update/5
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Staff,Supervisor")]
     public async Task<IActionResult> Update(int id, string[] selectedOptions)
     {
         //Go get the Rental to update.
@@ -376,6 +383,7 @@ public class CustomerRentalController : ElephantController
     }
 
     // GET: CUSTOMERRENTAL/Remove/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Remove(int? id)
     {
         if (id == null)
@@ -402,6 +410,7 @@ public class CustomerRentalController : ElephantController
     // POST: CUSTOMERRENTAL/Remove/5
     [HttpPost, ActionName("Remove")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveConfirmed(int id)
     {
         var rental = await _context.Rentals

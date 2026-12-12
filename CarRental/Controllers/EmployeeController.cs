@@ -3,6 +3,7 @@ using CarRental.CustomControllers;
 using CarRental.Data;
 using CarRental.Models;
 using CarRental.Utilities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ public class EmployeeController : ElephantController
     }
 
     // GET: EMPLOYEE
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Index(string? SearchString, string? StatusFilter,
         string? actionButton, int? page, int? pageSizeID, string sortDirection = "asc", string sortField = "Employee")
     {
@@ -121,6 +123,7 @@ public class EmployeeController : ElephantController
     }
 
     // GET: EMPLOYEE/Details/5
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -141,6 +144,7 @@ public class EmployeeController : ElephantController
     }
 
     // GET: EMPLOYEE/Create
+    [Authorize(Roles = "Admin, Supervisor")]
     public IActionResult Create()
     {
         Employee employee = new Employee();
@@ -153,6 +157,7 @@ public class EmployeeController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Create([Bind("ID,FirstName,MiddleName,LastName,Phone,Email,HireDate,IsActive")] Employee employee)
     {
         try
@@ -185,6 +190,7 @@ public class EmployeeController : ElephantController
     }
 
     // GET: EMPLOYEE/Edit/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -207,6 +213,7 @@ public class EmployeeController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int id)
     {
         //Go get the Employee to update
@@ -260,6 +267,7 @@ public class EmployeeController : ElephantController
     }
 
     // GET: EMPLOYEE/Delete/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -282,6 +290,7 @@ public class EmployeeController : ElephantController
     // POST: EMPLOYEE/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var employee = await _context.Employees

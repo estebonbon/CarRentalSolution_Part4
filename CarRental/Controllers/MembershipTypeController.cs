@@ -2,6 +2,7 @@
 using CarRental.CustomControllers;
 using CarRental.Data;
 using CarRental.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ public class MembershipTypeController : ElephantController
     }
 
     // GET: MEMBERSHIPTYPE
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Index()    
     {
         var membershipTypes = await _context.MembershipTypes
@@ -24,6 +26,7 @@ public class MembershipTypeController : ElephantController
     }
 
     // GET: MEMBERSHIPTYPE/Details/5
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -44,6 +47,7 @@ public class MembershipTypeController : ElephantController
     }
 
     // GET: MEMBERSHIPTYPE/Create
+    [Authorize(Roles = "Admin, Supervisor")]
     public IActionResult Create()
     {
         return View();
@@ -54,6 +58,7 @@ public class MembershipTypeController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Create([Bind("ID,Name,Discount,Description")] MembershipType membershipType)
     {
         try
@@ -74,6 +79,7 @@ public class MembershipTypeController : ElephantController
     }
 
     // GET: MEMBERSHIPTYPE/Edit/5
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -94,6 +100,7 @@ public class MembershipTypeController : ElephantController
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin, Supervisor")]
     public async Task<IActionResult> Edit(int id)
     {
         //Go get the Membership Type to update
@@ -134,6 +141,7 @@ public class MembershipTypeController : ElephantController
     }
 
     // GET: MEMBERSHIPTYPE/Delete/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -156,6 +164,7 @@ public class MembershipTypeController : ElephantController
     // POST: MEMBERSHIPTYPE/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var membershipType = await _context.MembershipTypes
