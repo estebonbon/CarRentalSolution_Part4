@@ -58,8 +58,10 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
-    CarRentalInitializer.Initialize(serviceProvider: services, DeleteDatabase: false,
+    // Initialize the Identity system and create users and roles
+    // after the CarRental database has been initialized.
+    ApplicationDbInitializer.Initialize(serviceProvider: services,
         UseMigrations: true, SeedSampleData: true);
 }
 
-app.Run();
+    app.Run();
