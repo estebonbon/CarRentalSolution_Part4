@@ -102,7 +102,7 @@
     </dl>
     <form asp-action="Delete">
         <input type="hidden" asp-for="ID" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <input type="submit" value="Delete" class="btn btn-danger" disabled="@(ViewData["NoSubmit"] != null)" /> |
         <partial name="_BackToList" />
     </form>
 </div>

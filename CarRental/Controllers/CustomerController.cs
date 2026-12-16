@@ -379,6 +379,17 @@ public class CustomerController : ElephantController
             return NotFound();
         }
 
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && customer.CreatedBy != User.Identity?.Name) //2
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Customer " +
+                "because you did not enter it into the system.");
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+
+            return View(customer);
+        }
+
         return View(customer);
     }
 
@@ -401,6 +412,18 @@ public class CustomerController : ElephantController
         if (customer == null)
         {
             return NotFound();
+        }
+
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && customer.CreatedBy != User.Identity?.Name) //2
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Customer " +
+                "because you did not enter it into the system.");
+
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+            await LoadDocumentsForView(customer);
+            return View(customer);
         }
 
         //Check for Reservations first so we can give a user-friendly message

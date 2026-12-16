@@ -397,6 +397,16 @@ public class ReservationController : ElephantController
             return NotFound();
         }
 
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && reservation.CreatedBy != User.Identity?.Name ) //2
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Reservation " +
+                "because you did not enter it into the system.");
+
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+            return View(reservation);
+        }
         return View(reservation);
     }
 
@@ -416,6 +426,17 @@ public class ReservationController : ElephantController
         if (reservation == null)
         {
             return NotFound();
+        }
+
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && reservation.CreatedBy != User.Identity?.Name) //2
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Reservation " +
+                "because you did not enter it into the system.");
+
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+            return View(reservation);
         }
 
         try

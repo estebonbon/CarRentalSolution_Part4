@@ -372,6 +372,16 @@ public class VehicleController : ElephantController
             return NotFound();
         }
 
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && vehicle.CreatedBy != User.Identity?.Name)
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Vehicle " +
+                "because you did not enter it into the system.");
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+
+            return View(vehicle);
+        }
         return View(vehicle);
     }
 
@@ -394,6 +404,17 @@ public class VehicleController : ElephantController
         if (vehicle == null)
         {
             return NotFound();
+        }
+
+        //Added for 4b
+        if (User.IsInRole("Supervisor") && !User.IsInRole("Admin") && vehicle.CreatedBy != User.Identity?.Name)
+        {
+            ModelState.AddModelError("", "As a Supervisor, you cannot delete this Vehicle " +
+                "because you did not enter it into the system.");
+
+            ViewData["NoSubmit"] = "disabled=disabled";
+
+            return View(vehicle);
         }
 
         //Check for Rentals first so we can give a user-friendly message
