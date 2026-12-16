@@ -542,6 +542,7 @@ public class VehicleController : ElephantController
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin, supervisor")]
     public async Task<IActionResult> InsertFromExcel(IFormFile theExcel)
     {
         string feedBack = string.Empty;

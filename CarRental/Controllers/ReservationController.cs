@@ -183,7 +183,7 @@ public class ReservationController : ElephantController
     }
 
     // GET: RESERVATION/Details/5
-    [Authorize(Roles = "Admin, Staff, Supervispr")]
+    [Authorize(Roles = "Admin, Staff, Supervisor")]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)

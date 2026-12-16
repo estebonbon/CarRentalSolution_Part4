@@ -1,5 +1,8 @@
 using CarRental.Data;
+using CarRental.Utilities;
+using CarRental.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,6 +27,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+
+//Added for the email thing step 25
+builder.Services.AddSingleton<IEmailConfiguration>(
+    builder.Configuration.GetSection("EmailConfiguration").Get<EmailConfiguration>()!
+);
+
+//For the Identity System
+builder.Services.AddTransient<IEmailSender, EmailSender>(); //A new istance if the email sender method will be provided
 
 var app = builder.Build();
 
@@ -58,8 +69,10 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
-    CarRentalInitializer.Initialize(serviceProvider: services, DeleteDatabase: false,
+    // Initialize the Identity system and create users and roles
+    // after the CarRental database has been initialized.
+    ApplicationDbInitializer.Initialize(serviceProvider: services,
         UseMigrations: true, SeedSampleData: true);
 }
 
-app.Run();
+    app.Run();

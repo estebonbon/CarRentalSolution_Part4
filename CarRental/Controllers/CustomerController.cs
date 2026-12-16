@@ -466,6 +466,7 @@ public class CustomerController : ElephantController
         return View(customer);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CustomerRentalsReport(int? page, int? pageSizeID)
     {
         var sumQ = GetCustomerRentalSummaries(); //Returns the filtered query
@@ -511,7 +512,7 @@ public class CustomerController : ElephantController
                 });
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
+    [Authorize(Roles = "Admin")]
     public IActionResult DownloadCustomerRentals()
     {
         var sumQ = GetCustomerRentalSummaries().AsNoTracking();
