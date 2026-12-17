@@ -1,4 +1,5 @@
 
+using Azure.Core;
 using CarRental.CustomControllers;
 using CarRental.Data;
 using CarRental.Models;
@@ -17,10 +18,12 @@ using System.Drawing;
 public class CustomerController : ElephantController
 {
     private readonly CarRentalContext _context;
+    private readonly IMyEmailSender _emailSender; //This is for part 4b step 3
 
-    public CustomerController(CarRentalContext context)
+    public CustomerController(CarRentalContext context, IMyEmailSender emailSender)
     {
         _context = context;
+        _emailSender = emailSender; //Send to one or send to many are now available
     }
 
     // GET: CUSTOMER
@@ -464,6 +467,56 @@ public class CustomerController : ElephantController
 
         await LoadDocumentsForView(customer);
         return View(customer);
+    }
+
+    // GET/POST: Customer/Notification/5
+    [AutoValidateAntiforgeryToken]
+    [Authorize(Roles = "Staff, Supervisor, Admin")]
+    public async Task<IActionResult> Notification(int? id, string Subject, string emailContent)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        Customer? c = await _context.Customers.FindAsync(id);
+
+        if (c == null)
+        {
+            return NotFound();
+        }
+
+        ViewData["id"] = id;
+        ViewData["CustomerSummary"] = c.Summary;
+        ViewData["CustomerEmail"] = c.Email;
+
+        if (!HttpMethods.IsPost(Request.Method))
+        {
+            return View();
+        }
+
+        if (string.IsNullOrWhiteSpace(Subject) || string.IsNullOrWhiteSpace(emailContent))
+        {
+            ViewData["Message"] = "You must enter both a Subject and some message Content before sending the message.";
+        }
+        else
+        {
+            try
+            {
+                // Send the email here
+                await _emailSender.SendOneAsync(c.Summary, c.Email, Subject, emailContent);
+                ViewData["Message"] = "Email sent successfully.";
+            }
+            catch (Exception ex)
+            {
+                // Display the error message here
+                string errMsg = ex.GetBaseException().Message;
+                ViewData["Message"] = "Error: Could not send email to the customer.";
+                
+            }
+        }
+
+        return View();
     }
 
     [Authorize(Roles = "Admin")]

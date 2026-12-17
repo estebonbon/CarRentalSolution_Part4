@@ -36,6 +36,9 @@ builder.Services.AddSingleton<IEmailConfiguration>(
 //For the Identity System
 builder.Services.AddTransient<IEmailSender, EmailSender>(); //A new istance if the email sender method will be provided
 
+//Email with methods for production use.
+builder.Services.AddTransient<IMyEmailSender, MyEmailSender>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -69,6 +72,10 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
+    CarRentalInitializer.Initialize(serviceProvider: services,
+    DeleteDatabase: false,
+    UseMigrations: true,
+    SeedSampleData: true);
     // Initialize the Identity system and create users and roles
     // after the CarRental database has been initialized.
     ApplicationDbInitializer.Initialize(serviceProvider: services,
